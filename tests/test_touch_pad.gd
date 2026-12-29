@@ -19,6 +19,7 @@ func run() -> void:
 	await _interrupted()
 	_bands()
 	_mouse()
+	_disable_button()
 	await _actions()
 	await _routing()
 	await _logic()
@@ -230,6 +231,40 @@ func _mouse() -> void:
 	Input.emulate_touch_from_mouse = false
 	pad.emulate_mouse = false
 	check(not pad.handle(click(A, true)), "emulate_mouse off")
+
+
+func _disable_button() -> void:
+	section("disabling a held button")
+	_fresh()
+	pad.bind_actions({"A": "t_jump", "B": "t_jump"})
+	var a := pad.button("A")
+	pad.handle(touch(1, A, true))
+	pad.handle(touch(2, A, true))
+	check(a.pressed and Input.is_action_pressed("t_jump"), "both thumbs hold A")
+	a.enabled = false
+	check(not a.held() and a.fingers.is_empty(), "disabling A clears its hold and latch")
+	check(not Input.is_action_pressed("t_jump"), "the action comes up immediately")
+	eq(log, ["+A", "-A"] as Array[String], "A comes up once")
+	a.enabled = false
+	pad.handle(touch(1, A, false))
+	pad.handle(touch(2, A, false))
+	eq(log, ["+A", "-A"] as Array[String], "lifting the fingers sends nothing more")
+
+	a.enabled = true
+	pad.handle(touch(3, A, true))
+	pad.handle(touch(4, B, true))
+	a.enabled = false
+	check(Input.is_action_pressed("t_jump"), "B still holds the shared action")
+	pad.handle(touch(4, B, false))
+	check(not Input.is_action_pressed("t_jump"), "the last enabled button lets it go")
+	pad.handle(touch(3, A, false))
+	eq(log, ["+A", "-A", "+A", "+B", "-A", "-B"] as Array[String], "A can be used again")
+	pad.remove_button("A")
+	log.clear()
+	a.enabled = true
+	a.down(5, A)
+	a.enabled = false
+	check(log.is_empty(), "a removed button no longer tells the pad")
 
 
 func _actions() -> void:

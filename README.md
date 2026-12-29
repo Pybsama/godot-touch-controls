@@ -164,7 +164,7 @@ do not use it as a button id.
 | `drag()` | How far the finger that pressed it has slid, for aiming from a button. Use it with `allow_chords` off. |
 | `label`, `icon`, `color`, `center`, `radius` | Its look and place. |
 | `hit_scale` | How far out a press still counts, in radii (1.5). |
-| `enabled` | Off: drawn grey, and new presses miss it. |
+| `enabled` | Turning it off releases a held button immediately. It is drawn grey and ignores new presses. |
 
 ## API: TouchPadScreen
 

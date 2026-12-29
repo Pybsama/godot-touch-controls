@@ -79,6 +79,7 @@ func _button() -> void:
 	check(b.reaches(Vector2(129, 100)) and not b.reaches(Vector2(131, 100)), "takes a press within 1.5 x its radius")
 	b.enabled = false
 	check(not b.reaches(b.center), "takes none when disabled")
+	check(not b.down(1, b.center) and b.fingers.is_empty(), "cannot be pressed while disabled")
 
 	section("a latched tap")
 	b.enabled = true

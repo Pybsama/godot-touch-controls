@@ -151,6 +151,7 @@ func add_stick() -> TouchPadStick:
 
 func add_button(id: String, label := "", color := Color.WHITE) -> TouchPadButton:
 	var b := TouchPadButton.new(id, label, color)
+	b.hold_cancelled.connect(_tell_released)
 	buttons.append(b)
 	return b
 
@@ -169,6 +170,7 @@ func remove_button(id: String) -> void:
 	if b == null:
 		return
 	buttons.erase(b)
+	b.hold_cancelled.disconnect(_tell_released)
 	if b.pressed:
 		b.reset()
 		_tell_released(b)

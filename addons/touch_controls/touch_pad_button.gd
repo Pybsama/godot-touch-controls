@@ -10,6 +10,9 @@ extends RefCounted
 ## * A tap is latched: a press that begins and ends between two frames still reads as held() for
 ##   one frame, with just_pressed and just_released both true.
 
+## Sent after disabling a pressed button has cleared its hold.
+signal hold_cancelled(button: TouchPadButton)
+
 var id := ""
 var label := ""
 ## Drawn instead of the label when set.
@@ -22,8 +25,13 @@ var radius := 34.0
 var hit_scale := 1.5
 ## An InputMap action pressed while this button is held. "" for none. Set by TouchPad.bind_actions.
 var action := ""
-## False: drawn grey, and new presses miss it.
-var enabled := true
+## False: let go immediately, draw grey and ignore new presses.
+var enabled := true:
+	set(v):
+		enabled = v
+		if not enabled and pressed:
+			reset()
+			hold_cancelled.emit(self)
 
 ## The fingers holding it: index -> where that finger landed.
 var fingers := {}
@@ -58,6 +66,8 @@ func rect() -> Rect2:
 
 ## A finger lands on it. True when that pressed the button (it was up before).
 func down(finger: int, p: Vector2) -> bool:
+	if not enabled:
+		return false
 	if not fingers.has(finger):
 		fingers[finger] = p
 	if pressed:
